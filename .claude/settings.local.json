@@ -1,0 +1,35 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(npm install:*)",
+      "Bash(npm uninstall:*)",
+      "Bash(timeout /t 5)",
+      "Bash(taskkill /F /PID 20928)",
+      "Bash(taskkill:*)",
+      "Bash(npm run dev:*)",
+      "Bash(powershell -Command:*)",
+      "Bash(netstat:*)",
+      "Bash(npx prisma migrate dev:*)",
+      "Bash(npx prisma generate:*)",
+      "Bash(cat:*)",
+      "Bash(nul)",
+      "Bash(npx prisma migrate:*)",
+      "Bash(npx prisma:*)",
+      "Bash(node check-vector.js:*)",
+      "Bash(del check-vector.js 2)",
+      "Bash(del fix-vector-column.sql)",
+      "Bash(npx tsc:*)",
+      "Bash(del nul 2)",
+      "Bash(dir:*)",
+      "Bash(findstr:*)",
+      "Bash(.gitignore)",
+      "Bash(Remove-Item \"\\?\\c:\\developer\\pdf-rag-saas\\nul\" -Force)",
+      "Bash(cmd /c \"del /F /A \\?\\C:\\developer\\pdf-rag-saas\\nul\")",
+      "Bash(powershell -ExecutionPolicy Bypass -File:*)",
+      "Bash(del remove-nul.ps1)",
+      "Bash(git add:*)"
+    ],
+    "deny": [],
+    "ask": []
+  }
+}

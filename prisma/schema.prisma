@@ -1,0 +1,133 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+    provider = "prisma-client-js"
+    output   = "../generated/prisma"
+    previewFeatures = ["postgresqlExtensions"]
+}
+
+datasource db {
+    provider   = "postgresql"
+    url        = env("DATABASE_URL")
+    directUrl  = env("DIRECT_URL")
+    extensions = [vector]
+}
+
+model Company {
+    id        String   @id @default(cuid())
+    name      String
+    email     String   @unique
+    createdAt DateTime @default(now())
+    updatedAt DateTime @updatedAt
+    users     User[]
+    pdfs      PDF[]
+}
+
+model User {
+    id            String           @id @default(cuid())
+    email         String           @unique
+    emailVerified DateTime?
+    name          String?
+    password      String?          // For credentials authentication
+    image         String?
+    companyId     String
+    company       Company          @relation(fields: [companyId], references: [id], onDelete: Cascade)
+    createdAt     DateTime         @default(now())
+    updatedAt     DateTime         @updatedAt
+    accounts      Account[]
+    sessions      Session[]
+    conversations ChatConversation[]
+
+    @@index([companyId])
+}
+
+model Account {
+    id                String  @id @default(cuid())
+    userId            String
+    type              String
+    provider          String
+    providerAccountId String
+    refresh_token     String? @db.Text
+    access_token      String? @db.Text
+    expires_at        Int?
+    token_type        String?
+    scope             String?
+    id_token          String? @db.Text
+    session_state     String?
+
+    user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+    @@unique([provider, providerAccountId])
+    @@index([userId])
+}
+
+model Session {
+    id           String   @id @default(cuid())
+    sessionToken String   @unique
+    userId       String
+    expires      DateTime
+    user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+    @@index([userId])
+}
+
+model VerificationToken {
+    identifier String
+    token      String   @unique
+    expires    DateTime
+
+    @@unique([identifier, token])
+}
+
+model PDF {
+    id          String      @id @default(cuid())
+    filename    String
+    filePath    String      // Supabase Storage path
+    fileSize    Int
+    companyId   String
+    company     Company     @relation(fields: [companyId], references: [id], onDelete: Cascade)
+    uploadedBy  String
+    createdAt   DateTime    @default(now())
+    updatedAt   DateTime    @updatedAt
+    embeddings  Embedding[]
+
+    @@index([companyId])
+}
+
+model Embedding {
+    id        String                    @id @default(cuid())
+    pdfId     String
+    pdf       PDF                       @relation(fields: [pdfId], references: [id], onDelete: Cascade)
+    content   String                    @db.Text // The text chunk
+    embedding Unsupported("vector(384)") // pgvector embedding (HuggingFace MiniLM)
+    metadata  Json?                     // Page number, section, etc.
+    createdAt DateTime                  @default(now())
+
+    @@index([pdfId])
+}
+
+model ChatConversation {
+    id        String        @id @default(cuid())
+    userId    String
+    user      User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+    title     String?       // Auto-generated from first message
+    createdAt DateTime      @default(now())
+    updatedAt DateTime      @updatedAt
+    messages  ChatMessage[]
+
+    @@index([userId])
+}
+
+model ChatMessage {
+    id             String           @id @default(cuid())
+    conversationId String
+    conversation   ChatConversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+    role           String           // "user" or "assistant"
+    content        String           @db.Text
+    pdfIds         String[]         // PDFs that were queried
+    sources        Json?            // Retrieved chunks for context
+    createdAt      DateTime         @default(now())
+
+    @@index([conversationId])
+}
